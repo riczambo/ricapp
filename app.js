@@ -308,15 +308,6 @@
     desc.className = 'card-desc';
     desc.textContent = project.description || '';
 
-    const tagsWrap = document.createElement('div');
-    tagsWrap.className = 'card-tags';
-    (project.tags || []).slice(0, 4).forEach((t) => {
-      const tag = document.createElement('span');
-      tag.className = 'tag';
-      tag.textContent = t;
-      tagsWrap.appendChild(tag);
-    });
-
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
@@ -338,7 +329,7 @@
       actions.appendChild(openBtn);
     }
 
-    body.append(head, desc, tagsWrap, actions);
+    body.append(head, desc, actions);
     card.append(preview, body);
     return card;
   }
