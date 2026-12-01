@@ -29,7 +29,6 @@
         accent: '#8b5cf6',
         description: 'Kibo — Il tuo esserino da curare. Mini gioco interattivo stile Tamagotchi direttamente sul web.',
         url: 'https://riczambo.github.io/kibo/',
-        repoUrl: 'https://github.com/riczambo/kibo',
         command: '',
         tags: ['JavaScript', 'Game', 'GitHub Pages'],
         previewImage: '',
@@ -45,7 +44,6 @@
         accent: '#0ea5e9',
         description: 'Monitoraggio giornaliero automatico dei prezzi Costa e MSC Crociere con storico e dashboard su GitHub Pages.',
         url: 'https://riczambo.github.io/cruisesprice/',
-        repoUrl: 'https://github.com/riczambo/cruisesprice',
         command: '',
         tags: ['Python', 'GitHub Actions', 'Dashboard', 'GitHub Pages'],
         previewImage: '',
@@ -322,40 +320,22 @@
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
-    const previewBtn = document.createElement('button');
-    previewBtn.type = 'button';
-    previewBtn.className = 'btn btn-primary btn-sm btn-preview';
-    previewBtn.textContent = canEmbedLive(project.url) ? 'Anteprima' : 'Apri scheda';
-    previewBtn.addEventListener('click', () => openPreview(project.id));
-    actions.appendChild(previewBtn);
-
     const cleanUrl = safeUrl(project.url);
-    const cleanRepo = safeUrl(project.repoUrl);
     if (cleanUrl) {
       const openLink = document.createElement('a');
-      openLink.className = 'btn btn-ghost btn-sm';
+      openLink.className = 'btn btn-primary btn-sm btn-preview';
       openLink.href = cleanUrl;
       openLink.target = '_blank';
       openLink.rel = 'noopener noreferrer';
-      openLink.textContent = 'Apri ↗';
+      openLink.textContent = 'Apri';
       actions.appendChild(openLink);
-    } else if (project.command) {
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'btn btn-ghost btn-sm';
-      copyBtn.textContent = 'Copia cmd';
-      copyBtn.addEventListener('click', () => copyText(project.command, 'Comando copiato!'));
-      actions.appendChild(copyBtn);
-    }
-
-    if (cleanRepo) {
-      const repoLink = document.createElement('a');
-      repoLink.className = 'btn btn-ghost btn-sm';
-      repoLink.href = cleanRepo;
-      repoLink.target = '_blank';
-      repoLink.rel = 'noopener noreferrer';
-      repoLink.textContent = 'Repo ↗';
-      actions.appendChild(repoLink);
+    } else {
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'btn btn-primary btn-sm btn-preview';
+      openBtn.textContent = 'Apri';
+      openBtn.addEventListener('click', () => openPreview(project.id));
+      actions.appendChild(openBtn);
     }
 
     body.append(head, desc, tagsWrap, actions);
@@ -391,14 +371,12 @@
     els.previewTitle.textContent = proj.name;
 
     const cleanUrl = safeUrl(proj.url);
-    const cleanRepo = safeUrl(proj.repoUrl);
     const embeddable = canEmbedLive(cleanUrl);
 
-    els.previewUrlLabel.textContent = cleanUrl || cleanRepo || (proj.command ? 'Script / Tool locale' : CATEGORY_LABELS[proj.category] || '');
+    els.previewUrlLabel.textContent = cleanUrl || (proj.command ? 'Script / Tool locale' : CATEGORY_LABELS[proj.category] || '');
 
-    const extTarget = cleanUrl || cleanRepo;
-    if (extTarget) {
-      els.openExternalBtn.href = extTarget;
+    if (cleanUrl) {
+      els.openExternalBtn.href = cleanUrl;
       els.openExternalBtn.hidden = false;
     } else {
       els.openExternalBtn.hidden = true;
@@ -458,15 +436,6 @@
         a.rel = 'noopener noreferrer';
         a.textContent = 'Apri link esterno ↗';
         els.detailLinks.appendChild(a);
-      }
-      if (cleanRepo) {
-        const r = document.createElement('a');
-        r.className = 'btn btn-ghost btn-sm';
-        r.href = cleanRepo;
-        r.target = '_blank';
-        r.rel = 'noopener noreferrer';
-        r.textContent = 'Vedi repository GitHub ↗';
-        els.detailLinks.appendChild(r);
       }
     }
 
