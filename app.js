@@ -58,74 +58,6 @@
         createdAt: '2026-11-30',
         notes: 'Raccolta prezzi automatica giornaliera via GitHub Actions e grafico andamento su GitHub Pages.',
       },
-      {
-        id: 'focus-timer-demo',
-        name: 'Focus Timer (Demo Live)',
-        category: 'webapp',
-        status: 'live',
-        pinned: false,
-        icon: '⏱️',
-        accent: '#6366f1',
-        description: "Mini web app dimostrativa inclusa in RICAPP: clicca 'Anteprima' per provare subito il viewer Desktop, Tablet e Mobile.",
-        url: './examples/focus-timer.html',
-        repoUrl: '',
-        command: '',
-        tags: ['Demo Live', 'Timer'],
-        previewImage: '',
-        createdAt: '2026-12-01',
-        notes: 'Puoi modificare o eliminare le card di esempio in qualsiasi momento.',
-      },
-      {
-        id: 'color-palette-demo',
-        name: 'Palette & Contrast Lab',
-        category: 'webapp',
-        status: 'live',
-        pinned: false,
-        icon: '🎨',
-        accent: '#06b6d4',
-        description: 'Generatore rapido di palette colori e verifica contrasto. Esempio di web utility pronta da collegare.',
-        url: './examples/palette-lab.html',
-        repoUrl: '',
-        command: '',
-        tags: ['Design', 'Web Utility', 'CSS'],
-        previewImage: '',
-        createdAt: '2026-11-24',
-        notes: 'Puoi modificare o eliminare le card di esempio in qualsiasi momento.',
-      },
-      {
-        id: 'demo-python-script',
-        name: 'Organizza File Automatico',
-        category: 'script',
-        status: 'local',
-        pinned: false,
-        icon: '🐍',
-        accent: '#10b981',
-        description: 'Esempio di script Python locale per ordinare automaticamente download, PDF e screenshot per data e tipologia.',
-        url: '',
-        repoUrl: '',
-        command: 'python organize_downloads.py --watch',
-        tags: ['Python', 'Automazione', 'CLI'],
-        previewImage: '',
-        createdAt: '2026-11-12',
-        notes: 'Gli script locali non hanno un URL pubblico: RICAPP mostra comando da copiare, note e stato.',
-      },
-      {
-        id: 'demo-desktop-tool',
-        name: 'Quick Rename Utility',
-        category: 'program',
-        status: 'wip',
-        pinned: false,
-        icon: '🛠️',
-        accent: '#f59e0b',
-        description: 'Esempio di programma o tool locale in sviluppo per rinominare file in blocco con regole regex.',
-        url: '',
-        repoUrl: '',
-        command: 'cd Z:\\Progetti\\quick-rename && npm start',
-        tags: ['Desktop', 'Utility', 'In sviluppo'],
-        previewImage: '',
-        createdAt: '2026-10-28',
-        notes: "Aggiungi i tuoi progetti reali con '+ Aggiungi' e poi esporta projects.json per salvarli su GitHub.",
-      },
     ],
   };
 
@@ -545,9 +477,12 @@
     renderStats();
 
     const filtered = getFilteredProjects();
-    const showPinnedSplit = state.filter === 'all' && !state.search.trim();
-    const pinnedItems = showPinnedSplit ? filtered.filter((p) => p.pinned) : [];
-    const mainItems = showPinnedSplit ? filtered.filter((p) => !p.pinned) : filtered;
+    const canSplitPinned = state.filter === 'all' && !state.search.trim();
+    const rawPinned = canSplitPinned ? filtered.filter((p) => p.pinned) : [];
+    const rawUnpinned = canSplitPinned ? filtered.filter((p) => !p.pinned) : filtered;
+    const showPinnedSplit = rawPinned.length > 0 && rawUnpinned.length > 0;
+    const pinnedItems = showPinnedSplit ? rawPinned : [];
+    const mainItems = showPinnedSplit ? rawUnpinned : filtered;
 
     els.pinnedGrid.replaceChildren();
     if (pinnedItems.length > 0) {
