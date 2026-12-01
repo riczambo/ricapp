@@ -1,10 +1,6 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'ricapp_catalog_v1';
-  const THEME_KEY = 'ricapp_theme';
-  const LIVE_CARDS_KEY = 'ricapp_live_cards';
-
   const CATEGORY_LABELS = {
     'github-pages': 'GitHub Pages',
     webapp: 'Web App',
@@ -20,9 +16,9 @@
   };
 
   const DEFAULT_CATALOG = {
-    owner: 'Riccardo',
+    owner: 'Ricky',
     title: 'RICAPP',
-    subtitle: 'Il recap personale di tutte le app, gli script e i progetti che costruisco.',
+    subtitle: 'Il recap personale di tutte le app, gli script e i progetti di Ricky',
     projects: [
       {
         id: 'kibo',
@@ -65,11 +61,9 @@
     catalog: structuredClone(DEFAULT_CATALOG),
     filter: 'all',
     search: '',
-    liveCards: true,
     previewProjectId: null,
   };
 
-  // DOM refs
   const els = {
     statsRow: document.getElementById('statsRow'),
     heroSubtitle: document.getElementById('heroSubtitle'),
@@ -82,17 +76,6 @@
     allCount: document.getElementById('allCount'),
     projectsGrid: document.getElementById('projectsGrid'),
     emptyState: document.getElementById('emptyState'),
-    toggleLiveCardsBtn: document.getElementById('toggleLiveCardsBtn'),
-    themeToggleBtn: document.getElementById('themeToggleBtn'),
-    themeIcon: document.getElementById('themeIcon'),
-    dataMenuBtn: document.getElementById('dataMenuBtn'),
-    dataMenu: document.getElementById('dataMenu'),
-    exportJsonBtn: document.getElementById('exportJsonBtn'),
-    importJsonBtn: document.getElementById('importJsonBtn'),
-    importFileInput: document.getElementById('importFileInput'),
-    resetDefaultBtn: document.getElementById('resetDefaultBtn'),
-    addProjectBtn: document.getElementById('addProjectBtn'),
-    emptyAddBtn: document.getElementById('emptyAddBtn'),
     brandReset: document.getElementById('brandReset'),
     // Preview modal
     previewModal: document.getElementById('previewModal'),
@@ -115,27 +98,6 @@
     notesBlock: document.getElementById('notesBlock'),
     detailNotes: document.getElementById('detailNotes'),
     detailLinks: document.getElementById('detailLinks'),
-    // Form modal
-    formModal: document.getElementById('formModal'),
-    formModalTitle: document.getElementById('formModalTitle'),
-    projectForm: document.getElementById('projectForm'),
-    closeFormBtn: document.getElementById('closeFormBtn'),
-    cancelFormBtn: document.getElementById('cancelFormBtn'),
-    deleteProjectBtn: document.getElementById('deleteProjectBtn'),
-    fieldId: document.getElementById('fieldId'),
-    fieldName: document.getElementById('fieldName'),
-    fieldCategory: document.getElementById('fieldCategory'),
-    fieldIcon: document.getElementById('fieldIcon'),
-    fieldAccent: document.getElementById('fieldAccent'),
-    fieldStatus: document.getElementById('fieldStatus'),
-    fieldDescription: document.getElementById('fieldDescription'),
-    fieldUrl: document.getElementById('fieldUrl'),
-    fieldRepoUrl: document.getElementById('fieldRepoUrl'),
-    fieldCommand: document.getElementById('fieldCommand'),
-    fieldTags: document.getElementById('fieldTags'),
-    fieldPreviewImage: document.getElementById('fieldPreviewImage'),
-    fieldNotes: document.getElementById('fieldNotes'),
-    fieldPinned: document.getElementById('fieldPinned'),
     toast: document.getElementById('toast'),
   };
 
@@ -206,58 +168,19 @@
     }
   }
 
-  function saveCatalog() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.catalog));
-    } catch {
-      // Ignore storage quota issues
-    }
-  }
-
-  async function fetchBaseCatalog() {
+  async function loadCatalog() {
     try {
       const res = await fetch('./projects.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP error');
       const data = await res.json();
-      if (data && Array.isArray(data.projects)) return data;
-    } catch {
-      // Fallback when opened via file://
-    }
-    return structuredClone(DEFAULT_CATALOG);
-  }
-
-  async function initCatalog() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.projects)) {
-          state.catalog = parsed;
-          return;
-        }
-      } catch {
-        // Fall through to projects.json
+      if (data && Array.isArray(data.projects)) {
+        state.catalog = data;
+        return;
       }
+    } catch {
+      // Fallback when opened directly via file://
     }
-    state.catalog = await fetchBaseCatalog();
-  }
-
-  function initTheme() {
-    const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
-    applyTheme(savedTheme);
-    const savedLive = localStorage.getItem(LIVE_CARDS_KEY);
-    state.liveCards = savedLive === null ? true : savedLive === 'true';
-    updateLiveCardsBtn();
-  }
-
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    els.themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
-    localStorage.setItem(THEME_KEY, theme);
-  }
-
-  function updateLiveCardsBtn() {
-    els.toggleLiveCardsBtn.setAttribute('aria-pressed', String(state.liveCards));
+    state.catalog = structuredClone(DEFAULT_CATALOG);
   }
 
   function getFilteredProjects() {
@@ -314,13 +237,9 @@
     card.className = 'card';
     card.style.setProperty('--card-accent', project.accent || '#6366f1');
 
-    // Preview box
     const preview = document.createElement('div');
     preview.className = 'card-preview';
-    preview.addEventListener('click', (e) => {
-      if (e.target.closest('.card-pin-btn')) return;
-      openPreview(project.id);
-    });
+    preview.addEventListener('click', () => openPreview(project.id));
 
     const backdrop = document.createElement('div');
     backdrop.className = 'card-preview-backdrop';
@@ -346,7 +265,7 @@
       img.loading = 'lazy';
       img.onerror = () => img.remove();
       preview.appendChild(img);
-    } else if (state.liveCards && canEmbedLive(project.url)) {
+    } else if (canEmbedLive(project.url)) {
       const miniFrame = document.createElement('iframe');
       miniFrame.className = 'card-mini-frame';
       miniFrame.src = safeUrl(project.url);
@@ -367,23 +286,19 @@
     statusPill.append(dot, statusText);
     preview.appendChild(statusPill);
 
-    const pinBtn = document.createElement('button');
-    pinBtn.type = 'button';
-    pinBtn.className = `card-pin-btn ${project.pinned ? 'pinned' : ''}`;
-    pinBtn.title = project.pinned ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti';
-    pinBtn.textContent = project.pinned ? '★' : '☆';
-    pinBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      togglePin(project.id);
-    });
-    preview.appendChild(pinBtn);
+    if (project.pinned) {
+      const pinBadge = document.createElement('span');
+      pinBadge.className = 'card-pin-badge';
+      pinBadge.title = 'Preferito';
+      pinBadge.textContent = '★';
+      preview.appendChild(pinBadge);
+    }
 
     const overlay = document.createElement('span');
     overlay.className = 'card-preview-overlay';
     overlay.textContent = canEmbedLive(project.url) ? 'Anteprima live' : 'Dettagli';
     preview.appendChild(overlay);
 
-    // Body
     const body = document.createElement('div');
     body.className = 'card-body';
 
@@ -447,7 +362,9 @@
       copyBtn.textContent = 'Copia cmd';
       copyBtn.addEventListener('click', () => copyText(project.command, 'Comando copiato!'));
       actions.appendChild(copyBtn);
-    } else if (cleanRepo) {
+    }
+
+    if (cleanRepo) {
       const repoLink = document.createElement('a');
       repoLink.className = 'btn btn-ghost btn-sm';
       repoLink.href = cleanRepo;
@@ -456,14 +373,6 @@
       repoLink.textContent = 'Repo ↗';
       actions.appendChild(repoLink);
     }
-
-    const editBtn = document.createElement('button');
-    editBtn.type = 'button';
-    editBtn.className = 'btn btn-ghost btn-sm';
-    editBtn.title = 'Modifica progetto';
-    editBtn.textContent = '✎';
-    editBtn.addEventListener('click', () => openFormModal(project.id));
-    actions.appendChild(editBtn);
 
     body.append(head, desc, tagsWrap, actions);
     card.append(preview, body);
@@ -505,17 +414,7 @@
     els.allCount.textContent = String(mainItems.length);
     mainItems.forEach((p) => els.projectsGrid.appendChild(createProjectCard(p)));
 
-    const nothingToShow = filtered.length === 0;
-    els.emptyState.hidden = !nothingToShow;
-  }
-
-  function togglePin(id) {
-    const proj = state.catalog.projects.find((p) => p.id === id);
-    if (!proj) return;
-    proj.pinned = !proj.pinned;
-    saveCatalog();
-    render();
-    showToast(proj.pinned ? `${proj.name} aggiunto ai preferiti` : `${proj.name} rimosso dai preferiti`);
+    els.emptyState.hidden = filtered.length > 0;
   }
 
   function openPreview(id) {
@@ -604,15 +503,6 @@
         r.textContent = 'Vedi repository GitHub ↗';
         els.detailLinks.appendChild(r);
       }
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'btn btn-ghost btn-sm';
-      editBtn.textContent = 'Modifica progetto';
-      editBtn.addEventListener('click', () => {
-        closePreview();
-        openFormModal(proj.id);
-      });
-      els.detailLinks.appendChild(editBtn);
     }
 
     els.previewModal.hidden = false;
@@ -631,144 +521,6 @@
     els.viewportSwitch.querySelectorAll('.vp-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.vp === vp);
     });
-  }
-
-  function openFormModal(editId = null) {
-    const proj = editId ? state.catalog.projects.find((p) => p.id === editId) : null;
-    els.formModalTitle.textContent = proj ? 'Modifica progetto' : 'Nuovo progetto';
-    els.fieldId.value = proj ? proj.id : '';
-    els.fieldName.value = proj ? proj.name : '';
-    els.fieldCategory.value = proj ? proj.category : 'github-pages';
-    els.fieldIcon.value = proj ? (proj.icon || '🚀') : '🚀';
-    els.fieldAccent.value = proj ? (proj.accent || '#6366f1') : '#6366f1';
-    els.fieldStatus.value = proj ? (proj.status || 'live') : 'live';
-    els.fieldDescription.value = proj ? (proj.description || '') : '';
-    els.fieldUrl.value = proj ? (proj.url || '') : '';
-    els.fieldRepoUrl.value = proj ? (proj.repoUrl || '') : '';
-    els.fieldCommand.value = proj ? (proj.command || '') : '';
-    els.fieldTags.value = proj && Array.isArray(proj.tags) ? proj.tags.join(', ') : '';
-    els.fieldPreviewImage.value = proj ? (proj.previewImage || '') : '';
-    els.fieldNotes.value = proj ? (proj.notes || '') : '';
-    els.fieldPinned.checked = proj ? Boolean(proj.pinned) : false;
-    els.deleteProjectBtn.hidden = !proj;
-
-    els.formModal.hidden = false;
-    els.formModal.setAttribute('aria-hidden', 'false');
-    setTimeout(() => els.fieldName.focus(), 40);
-  }
-
-  function closeFormModal() {
-    els.formModal.hidden = true;
-    els.formModal.setAttribute('aria-hidden', 'true');
-  }
-
-  function slugify(str) {
-    return str
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '') || 'progetto';
-  }
-
-  function handleFormSubmit(e) {
-    e.preventDefault();
-    const existingId = els.fieldId.value.trim();
-    const name = els.fieldName.value.trim();
-    if (!name) return;
-
-    const tags = els.fieldTags.value
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean);
-
-    const payload = {
-      id: existingId || `${slugify(name)}-${Date.now().toString(36)}`,
-      name,
-      category: els.fieldCategory.value,
-      status: els.fieldStatus.value,
-      pinned: els.fieldPinned.checked,
-      icon: els.fieldIcon.value.trim() || '⚡',
-      accent: els.fieldAccent.value || '#6366f1',
-      description: els.fieldDescription.value.trim(),
-      url: els.fieldUrl.value.trim(),
-      repoUrl: els.fieldRepoUrl.value.trim(),
-      command: els.fieldCommand.value.trim(),
-      tags,
-      previewImage: els.fieldPreviewImage.value.trim(),
-      notes: els.fieldNotes.value.trim(),
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-
-    if (existingId) {
-      const idx = state.catalog.projects.findIndex((p) => p.id === existingId);
-      if (idx !== -1) {
-        payload.createdAt = state.catalog.projects[idx].createdAt || payload.createdAt;
-        state.catalog.projects[idx] = payload;
-      }
-      showToast(`"${name}" aggiornato`);
-    } else {
-      state.catalog.projects.unshift(payload);
-      showToast(`"${name}" aggiunto a RICAPP`);
-    }
-
-    saveCatalog();
-    closeFormModal();
-    render();
-  }
-
-  function handleDeleteProject() {
-    const id = els.fieldId.value.trim();
-    if (!id) return;
-    const proj = state.catalog.projects.find((p) => p.id === id);
-    if (!proj) return;
-    state.catalog.projects = state.catalog.projects.filter((p) => p.id !== id);
-    saveCatalog();
-    closeFormModal();
-    render();
-    showToast(`"${proj.name}" rimosso`);
-  }
-
-  function exportCatalog() {
-    const json = JSON.stringify(state.catalog, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'projects.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('File projects.json esportato!');
-  }
-
-  function handleImportFile(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(String(reader.result));
-        if (!data || !Array.isArray(data.projects)) {
-          throw new Error('Formato non valido');
-        }
-        state.catalog = data;
-        saveCatalog();
-        render();
-        showToast(`Importati ${data.projects.length} progetti`);
-      } catch {
-        showToast('Errore: JSON non valido');
-      } finally {
-        els.importFileInput.value = '';
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  async function resetToDefault() {
-    localStorage.removeItem(STORAGE_KEY);
-    state.catalog = await fetchBaseCatalog();
-    render();
-    showToast('Catalogo iniziale ripristinato');
   }
 
   function bindEvents() {
@@ -794,62 +546,6 @@
       render();
     });
 
-    els.toggleLiveCardsBtn.addEventListener('click', () => {
-      state.liveCards = !state.liveCards;
-      localStorage.setItem(LIVE_CARDS_KEY, String(state.liveCards));
-      updateLiveCardsBtn();
-      render();
-      showToast(state.liveCards ? 'Anteprime live nelle card attivate' : 'Anteprime live nelle card disattivate');
-    });
-
-    els.themeToggleBtn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') || 'dark';
-      applyTheme(current === 'dark' ? 'light' : 'dark');
-    });
-
-    els.dataMenuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = els.dataMenu.hidden;
-      els.dataMenu.hidden = !willOpen;
-      els.dataMenuBtn.setAttribute('aria-expanded', String(willOpen));
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!els.dataMenu.hidden && !e.target.closest('.dropdown-wrap')) {
-        els.dataMenu.hidden = true;
-        els.dataMenuBtn.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    els.exportJsonBtn.addEventListener('click', () => {
-      els.dataMenu.hidden = true;
-      exportCatalog();
-    });
-
-    els.importJsonBtn.addEventListener('click', () => {
-      els.dataMenu.hidden = true;
-      els.importFileInput.click();
-    });
-
-    els.importFileInput.addEventListener('change', handleImportFile);
-
-    els.resetDefaultBtn.addEventListener('click', () => {
-      els.dataMenu.hidden = true;
-      resetToDefault();
-    });
-
-    els.addProjectBtn.addEventListener('click', () => openFormModal());
-    els.emptyAddBtn.addEventListener('click', () => openFormModal());
-    els.closeFormBtn.addEventListener('click', closeFormModal);
-    els.cancelFormBtn.addEventListener('click', closeFormModal);
-    els.deleteProjectBtn.addEventListener('click', handleDeleteProject);
-    els.projectForm.addEventListener('submit', handleFormSubmit);
-
-    els.formModal.addEventListener('click', (e) => {
-      if (e.target === els.formModal) closeFormModal();
-    });
-
-    // Preview modal events
     els.closePreviewBtn.addEventListener('click', closePreview);
     els.previewModal.addEventListener('click', (e) => {
       if (e.target === els.previewModal) closePreview();
@@ -871,14 +567,11 @@
       copyText(els.detailCommand.textContent, 'Comando copiato!');
     });
 
-    // Global keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (!els.previewModal.hidden) closePreview();
-        else if (!els.formModal.hidden) closeFormModal();
-        else if (!els.dataMenu.hidden) els.dataMenu.hidden = true;
+      if (e.key === 'Escape' && !els.previewModal.hidden) {
+        closePreview();
       } else if ((e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) && document.activeElement !== els.searchInput) {
-        if (els.previewModal.hidden && els.formModal.hidden) {
+        if (els.previewModal.hidden) {
           e.preventDefault();
           els.searchInput.focus();
         }
@@ -887,9 +580,8 @@
   }
 
   async function boot() {
-    initTheme();
     bindEvents();
-    await initCatalog();
+    await loadCatalog();
     render();
   }
 
