@@ -4,29 +4,65 @@
   "subtitle": "Il recap personale di tutte le app, gli script e i progetti che costruisco.",
   "projects": [
     {
-      "id": "focus-timer-demo",
-      "name": "Focus Timer (Demo Live)",
+      "id": "kibo",
+      "name": "Kibo",
       "category": "github-pages",
       "status": "live",
       "pinned": true,
+      "icon": "🐾",
+      "accent": "#8b5cf6",
+      "description": "Kibo — Il tuo esserino da curare. Mini gioco interattivo stile Tamagotchi direttamente sul web.",
+      "url": "https://riczambo.github.io/kibo/",
+      "repoUrl": "https://github.com/riczambo/kibo",
+      "command": "",
+      "tags": ["JavaScript", "Game", "GitHub Pages"],
+      "previewMode": "iframe",
+      "previewImage": "",
+      "createdAt": "2026-11-24",
+      "notes": "Ospitato su GitHub Pages con anteprima live interattiva."
+    },
+    {
+      "id": "cruisesprice",
+      "name": "Controlla Prezzi Crociere",
+      "category": "github-pages",
+      "status": "live",
+      "pinned": true,
+      "icon": "⚓",
+      "accent": "#0ea5e9",
+      "description": "Monitoraggio giornaliero automatico dei prezzi Costa e MSC Crociere con storico e dashboard su GitHub Pages.",
+      "url": "https://riczambo.github.io/cruisesprice/",
+      "repoUrl": "https://github.com/riczambo/cruisesprice",
+      "command": "",
+      "tags": ["Python", "GitHub Actions", "Dashboard", "GitHub Pages"],
+      "previewMode": "iframe",
+      "previewImage": "",
+      "createdAt": "2026-11-30",
+      "notes": "Raccolta prezzi automatica giornaliera via GitHub Actions e grafico andamento su GitHub Pages."
+    },
+    {
+      "id": "focus-timer-demo",
+      "name": "Focus Timer (Demo Live)",
+      "category": "webapp",
+      "status": "live",
+      "pinned": false,
       "icon": "⏱️",
       "accent": "#6366f1",
       "description": "Mini web app dimostrativa inclusa in RICAPP: clicca 'Anteprima' per provare subito il viewer Desktop, Tablet e Mobile.",
       "url": "./examples/focus-timer.html",
       "repoUrl": "",
       "command": "",
-      "tags": ["Demo Live", "GitHub Pages", "Timer"],
+      "tags": ["Demo Live", "Timer"],
       "previewMode": "iframe",
       "previewImage": "",
       "createdAt": "2026-12-01",
-      "notes": "Ogni tua pagina GitHub Pages o web app avrà un'anteprima interattiva proprio come questa."
+      "notes": "Puoi modificare o eliminare le card di esempio in qualsiasi momento."
     },
     {
       "id": "color-palette-demo",
       "name": "Palette & Contrast Lab",
       "category": "webapp",
       "status": "live",
-      "pinned": true,
+      "pinned": false,
       "icon": "🎨",
       "accent": "#06b6d4",
       "description": "Generatore rapido di palette colori e verifica contrasto. Esempio di web utility pronta da collegare.",
@@ -73,7 +109,7 @@
       "previewMode": "command",
       "previewImage": "",
       "createdAt": "2026-10-28",
-      "notes": "Aggiungi i tuoi progetti reali con '+ Aggiungi progetto' e poi esporta projects.json per salvarli su GitHub."
+      "notes": "Aggiungi i tuoi progetti reali con '+ Aggiungi' e poi esporta projects.json per salvarli su GitHub."
     }
   ]
 }
