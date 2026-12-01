@@ -25,7 +25,6 @@
         name: 'Kibo',
         category: 'github-pages',
         status: 'live',
-        pinned: true,
         icon: '🐾',
         accent: '#8b5cf6',
         description: 'Kibo — Il tuo esserino da curare. Mini gioco interattivo stile Tamagotchi direttamente sul web.',
@@ -42,7 +41,6 @@
         name: 'Controlla Prezzi Crociere',
         category: 'github-pages',
         status: 'live',
-        pinned: true,
         icon: '⚓',
         accent: '#0ea5e9',
         description: 'Monitoraggio giornaliero automatico dei prezzi Costa e MSC Crociere con storico e dashboard su GitHub Pages.',
@@ -69,9 +67,6 @@
     heroSubtitle: document.getElementById('heroSubtitle'),
     searchInput: document.getElementById('searchInput'),
     filterPills: document.getElementById('filterPills'),
-    pinnedSection: document.getElementById('pinnedSection'),
-    pinnedGrid: document.getElementById('pinnedGrid'),
-    pinnedCount: document.getElementById('pinnedCount'),
     allSectionTitle: document.getElementById('allSectionTitle'),
     allCount: document.getElementById('allCount'),
     projectsGrid: document.getElementById('projectsGrid'),
@@ -186,8 +181,7 @@
   function getFilteredProjects() {
     const q = state.search.trim().toLowerCase();
     return state.catalog.projects.filter((p) => {
-      if (state.filter === 'pinned' && !p.pinned) return false;
-      if (state.filter !== 'all' && state.filter !== 'pinned' && p.category !== state.filter) return false;
+      if (state.filter !== 'all' && p.category !== state.filter) return false;
       if (!q) return true;
       const haystack = [
         p.name,
@@ -209,14 +203,12 @@
     const all = state.catalog.projects;
     const webCount = all.filter((p) => Boolean(safeUrl(p.url))).length;
     const localCount = all.filter((p) => p.category === 'script' || p.category === 'program').length;
-    const favCount = all.filter((p) => p.pinned).length;
 
     els.statsRow.replaceChildren();
     const items = [
       { value: all.length, label: 'Progetti' },
       { value: webCount, label: 'Link Live' },
       { value: localCount, label: 'Script & Tool' },
-      { value: favCount, label: 'Preferiti' },
     ];
     for (const item of items) {
       const chip = document.createElement('div');
@@ -285,14 +277,6 @@
     statusText.textContent = STATUS_LABELS[project.status] || 'Live';
     statusPill.append(dot, statusText);
     preview.appendChild(statusPill);
-
-    if (project.pinned) {
-      const pinBadge = document.createElement('span');
-      pinBadge.className = 'card-pin-badge';
-      pinBadge.title = 'Preferito';
-      pinBadge.textContent = '★';
-      preview.appendChild(pinBadge);
-    }
 
     const overlay = document.createElement('span');
     overlay.className = 'card-preview-overlay';
@@ -386,33 +370,14 @@
     renderStats();
 
     const filtered = getFilteredProjects();
-    const canSplitPinned = state.filter === 'all' && !state.search.trim();
-    const rawPinned = canSplitPinned ? filtered.filter((p) => p.pinned) : [];
-    const rawUnpinned = canSplitPinned ? filtered.filter((p) => !p.pinned) : filtered;
-    const showPinnedSplit = rawPinned.length > 0 && rawUnpinned.length > 0;
-    const pinnedItems = showPinnedSplit ? rawPinned : [];
-    const mainItems = showPinnedSplit ? rawUnpinned : filtered;
-
-    els.pinnedGrid.replaceChildren();
-    if (pinnedItems.length > 0) {
-      els.pinnedSection.hidden = false;
-      els.pinnedCount.textContent = String(pinnedItems.length);
-      pinnedItems.forEach((p) => els.pinnedGrid.appendChild(createProjectCard(p)));
-    } else {
-      els.pinnedSection.hidden = true;
-    }
 
     els.projectsGrid.replaceChildren();
-    if (showPinnedSplit && pinnedItems.length > 0) {
-      els.allSectionTitle.textContent = 'Altri progetti';
-    } else if (state.filter !== 'all') {
-      els.allSectionTitle.textContent = state.filter === 'pinned' ? 'Preferiti' : (CATEGORY_LABELS[state.filter] || 'Progetti');
-    } else {
-      els.allSectionTitle.textContent = 'Tutti i progetti';
-    }
+    els.allSectionTitle.textContent = state.filter !== 'all'
+      ? (CATEGORY_LABELS[state.filter] || 'Progetti')
+      : 'Tutti i progetti';
 
-    els.allCount.textContent = String(mainItems.length);
-    mainItems.forEach((p) => els.projectsGrid.appendChild(createProjectCard(p)));
+    els.allCount.textContent = String(filtered.length);
+    filtered.forEach((p) => els.projectsGrid.appendChild(createProjectCard(p)));
 
     els.emptyState.hidden = filtered.length > 0;
   }
