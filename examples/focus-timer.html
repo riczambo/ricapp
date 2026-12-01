@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus Timer — Demo RICAPP</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #1e1b4b, #090b10 65%);
+      color: #f8fafc;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .time {
+      font-size: 56px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      margin: 8px 0 20px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .primary { background: #6366f1; color: white; }
+    .secondary { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+    .modes {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .mode-btn.active {
+      background: rgba(99, 102, 241, 0.25);
+      color: #e0e7ff;
+      border-color: #6366f1;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">Anteprima Live</span>
+    <div class="modes">
+      <button class="mode-btn active" data-min="25">Focus 25m</button>
+      <button class="mode-btn" data-min="5">Pausa 5m</button>
+      <button class="mode-btn" data-min="15">Lunga 15m</button>
+    </div>
+    <div class="time" id="display">25:00</div>
+    <div class="controls">
+      <button class="primary" id="toggle">Avvia</button>
+      <button class="secondary" id="reset">Reset</button>
+    </div>
+  </div>
+  <script>
+    let baseSeconds = 25 * 60;
+    let remaining = baseSeconds;
+    let timer = null;
+    const display = document.getElementById('display');
+    const toggle = document.getElementById('toggle');
+    const render = () => {
+      const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const s = String(remaining % 60).padStart(2, '0');
+      display.textContent = `${m}:${s}`;
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = null;
+      toggle.textContent = 'Avvia';
+    };
+    toggle.onclick = () => {
+      if (timer) return stop();
+      toggle.textContent = 'Pausa';
+      timer = setInterval(() => {
+        if (remaining > 0) { remaining--; render(); }
+        else stop();
+      }, 1000);
+    };
+    document.getElementById('reset').onclick = () => { stop(); remaining = baseSeconds; render(); };
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        stop();
+        baseSeconds = Number(btn.dataset.min) * 60;
+        remaining = baseSeconds;
+        render();
+      };
+    });
+  </script>
+</body>
+</html>

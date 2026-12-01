@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RICAPP — Il recap delle tue app, script e progetti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand" id="brandReset">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="6" stroke="currentColor" stroke-width="1.8" />
+            <path d="M8 16V8h4.2a2.6 2.6 0 0 1 0 5.2H8m3.6 0L16 16" stroke="url(#ricappGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <defs>
+              <linearGradient id="ricappGrad" x1="8" y1="8" x2="16" y2="16" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#818cf8" />
+                <stop offset="1" stop-color="#22d3ee" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">RICAPP</span>
+          <span class="brand-tag">Recap &bull; Riccardo</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost icon-btn" id="toggleLiveCardsBtn" type="button" title="Attiva/disattiva mini-anteprime live nelle card" aria-pressed="true">
+          <span class="btn-icon">🖼️</span>
+          <span class="hide-sm">Anteprime card</span>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button class="btn btn-ghost icon-btn" id="dataMenuBtn" type="button" title="Esporta o importa JSON" aria-haspopup="true" aria-expanded="false">
+            <span class="btn-icon">⇅</span>
+            <span class="hide-sm">Dati</span>
+          </button>
+          <div class="dropdown-menu" id="dataMenu" hidden>
+            <button type="button" id="exportJsonBtn">Esporta <code>projects.json</code></button>
+            <button type="button" id="importJsonBtn">Importa file JSON…</button>
+            <hr />
+            <button type="button" id="resetDefaultBtn" class="danger-text">Ripristina catalogo iniziale</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+        </div>
+
+        <button class="btn btn-ghost icon-btn" id="themeToggleBtn" type="button" title="Cambia tema chiaro/scuro" aria-label="Cambia tema">
+          <span id="themeIcon">☀️</span>
+        </button>
+
+        <button class="btn btn-primary" id="addProjectBtn" type="button">
+          <span>+</span>
+          <span>Aggiungi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Tutte le tue creazioni, in un unico posto.</h1>
+        <p id="heroSubtitle">Il recap personale di web app, pagine GitHub Pages, script e programmi costruiti nel tempo.</p>
+      </div>
+      <div class="stats-row" id="statsRow" aria-label="Riepilogo progetti"></div>
+    </section>
+
+    <section class="controls-bar" aria-label="Ricerca e filtri">
+      <div class="search-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input type="search" id="searchInput" placeholder="Cerca app, script, tag o comandi…" autocomplete="off" />
+        <kbd class="kbd-hint" title="Premi / per cercare">/</kbd>
+      </div>
+
+      <div class="filter-pills" id="filterPills" role="tablist" aria-label="Filtra per categoria">
+        <button class="pill active" data-filter="all" type="button">Tutti</button>
+        <button class="pill" data-filter="pinned" type="button">★ Preferiti</button>
+        <button class="pill" data-filter="github-pages" type="button">GitHub Pages</button>
+        <button class="pill" data-filter="webapp" type="button">Web App</button>
+        <button class="pill" data-filter="script" type="button">Script &amp; CLI</button>
+        <button class="pill" data-filter="program" type="button">Programmi</button>
+      </div>
+    </section>
+
+    <section id="pinnedSection" class="section-block" hidden>
+      <div class="section-head">
+        <h2>In evidenza</h2>
+        <span class="section-count" id="pinnedCount"></span>
+      </div>
+      <div class="cards-grid" id="pinnedGrid"></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2 id="allSectionTitle">Tutti i progetti</h2>
+        <span class="section-count" id="allCount"></span>
+      </div>
+      <div class="cards-grid" id="projectsGrid"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon">🧭</div>
+        <h3>Nessun progetto trovato</h3>
+        <p>Prova a cambiare filtro o aggiungi subito una nuova app, pagina GitHub Pages o script.</p>
+        <button class="btn btn-primary" id="emptyAddBtn" type="button">+ Aggiungi progetto</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>RICAPP</strong> &mdash; Hub personale di Riccardo</span>
+      <span class="footer-note">Salvataggio automatico locale &bull; Esportabile in <code>projects.json</code> per GitHub Pages</span>
+    </div>
+  </footer>
+
+  <!-- Modal Anteprima Live / Dettagli -->
+  <div class="modal-backdrop" id="previewModal" hidden aria-hidden="true">
+    <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <div class="preview-header">
+        <div class="preview-title-wrap">
+          <span class="preview-icon" id="previewIcon"></span>
+          <div>
+            <h2 id="previewTitle">Anteprima</h2>
+            <p class="preview-subtitle" id="previewUrlLabel"></p>
+          </div>
+        </div>
+
+        <div class="preview-toolbar">
+          <div class="viewport-switch" id="viewportSwitch" role="group" aria-label="Dimensione anteprima">
+            <button type="button" class="vp-btn active" data-vp="desktop" title="Vista Desktop">Desktop</button>
+            <button type="button" class="vp-btn" data-vp="tablet" title="Vista Tablet">Tablet</button>
+            <button type="button" class="vp-btn" data-vp="mobile" title="Vista Mobile">Mobile</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="reloadPreviewBtn" title="Ricarica anteprima">↻</button>
+          <a class="btn btn-primary btn-sm" id="openExternalBtn" href="#" target="_blank" rel="noopener noreferrer">Apri ↗</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="closePreviewBtn" aria-label="Chiudi anteprima">✕</button>
+        </div>
+      </div>
+
+      <div class="preview-body">
+        <div class="iframe-stage" id="iframeStage">
+          <div class="iframe-shell vp-desktop" id="iframeShell">
+            <iframe id="previewFrame" title="Anteprima live applicazione" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+          </div>
+          <p class="iframe-hint" id="iframeHint">
+            Suggerimento: i siti su <strong>GitHub Pages</strong> si caricano direttamente qui. Se un sito esterno blocca l'anteprima integrata, usa <strong>Apri ↗</strong>.
+          </p>
+        </div>
+
+        <div class="command-stage" id="commandStage" hidden>
+          <div class="detail-card">
+            <div class="detail-badges" id="detailBadges"></div>
+            <p class="detail-desc" id="detailDesc"></p>
+
+            <div class="cmd-block" id="cmdBlock" hidden>
+              <div class="cmd-head">
+                <span>Comando / Avvio</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="copyCmdBtn">Copia comando</button>
+              </div>
+              <pre><code id="detailCommand"></code></pre>
+            </div>
+
+            <div class="notes-block" id="notesBlock" hidden>
+              <h4>Note</h4>
+              <p id="detailNotes"></p>
+            </div>
+
+            <div class="detail-links" id="detailLinks"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Aggiungi / Modifica Progetto -->
+  <div class="modal-backdrop" id="formModal" hidden aria-hidden="true">
+    <div class="modal modal-form" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+      <div class="form-header">
+        <h2 id="formModalTitle">Nuovo progetto</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeFormBtn" aria-label="Chiudi">✕</button>
+      </div>
+
+      <form id="projectForm" class="project-form">
+        <input type="hidden" id="fieldId" />
+
+        <div class="form-row two-col">
+          <label class="field">
+            <span>Nome progetto *</span>
+            <input type="text" id="fieldName" required placeholder="es. Calcolatore Spese" />
+          </label>
+          <label class="field">
+            <span>Categoria</span>
+            <select id="fieldCategory">
+              <option value="github-pages">GitHub Pages</option>
+              <option value="webapp">Web App</option>
+              <option value="script">Script &amp; CLI</option>
+              <option value="program">Programma</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row three-col">
+          <label class="field">
+            <span>Icona / Emoji</span>
+            <input type="text" id="fieldIcon" maxlength="4" placeholder="🚀" value="🚀" />
+          </label>
+          <label class="field">
+            <span>Colore accento</span>
+            <input type="color" id="fieldAccent" value="#6366f1" />
+          </label>
+          <label class="field">
+            <span>Stato</span>
+            <select id="fieldStatus">
+              <option value="live">Live</option>
+              <option value="wip">In sviluppo</option>
+              <option value="local">Locale</option>
+              <option value="archived">Archivio</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Descrizione *</span>
+          <textarea id="fieldDescription" rows="2" required placeholder="Cosa fa questa app o script?"></textarea>
+        </label>
+
+        <div class="form-row two-col">
+          <label class="field">
+            <span>URL Live (GitHub Pages / Web)</span>
+            <input type="text" id="fieldUrl" placeholder="https://tuonome.github.io/progetto" />
+          </label>
+          <label class="field">
+            <span>URL Repository GitHub (opzionale)</span>
+            <input type="text" id="fieldRepoUrl" placeholder="https://github.com/tuonome/progetto" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Comando di avvio / Percorso locale (per script o programmi)</span>
+          <input type="text" id="fieldCommand" class="mono-input" placeholder="es. python main.py --serve" />
+        </label>
+
+        <div class="form-row two-col">
+          <label class="field">
+            <span>Tag (separati da virgola)</span>
+            <input type="text" id="fieldTags" placeholder="React, Python, Automazione" />
+          </label>
+          <label class="field">
+            <span>Immagine anteprima (URL opzionale)</span>
+            <input type="text" id="fieldPreviewImage" placeholder="https://..." />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Note personali (opzionale)</span>
+          <input type="text" id="fieldNotes" placeholder="Dettagli utili, scorciatoie o promemoria" />
+        </label>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="fieldPinned" />
+          <span>Metti in evidenza nei Preferiti</span>
+        </label>
+
+        <div class="form-footer">
+          <button type="button" class="btn btn-danger-ghost" id="deleteProjectBtn" hidden>Elimina</button>
+          <div class="form-footer-right">
+            <button type="button" class="btn btn-ghost" id="cancelFormBtn">Annulla</button>
+            <button type="submit" class="btn btn-primary">Salva progetto</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
